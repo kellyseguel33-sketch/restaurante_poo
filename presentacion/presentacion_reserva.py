@@ -40,41 +40,50 @@ def crear_reserva():
         int(id_estado_reserva)
     )
 
-def modificar_reserva():
-    mostrar_listado_reservas()
-    id_r = input('Ingrese ID de la reserva a modificar: ')
-    reserva = obtener_reserva_por_id(id_r)
-    if reserva:
-        print('Reserva Encontrada:')
-        print(f'Reserva N° {reserva.id_reserva} - Fecha: {reserva.fecha} - Hora: {reserva.hora}')
-        
-        fecha, hora, cantidad_personas, id_restaurante, id_cliente, id_mesa, id_estado_reserva = '', '', '', '', '', '', ''
-        
-        while fecha == '':
-            fecha = input('Ingrese nueva fecha [o ENTER para conservar]: ')
-        while hora == '':
-            hora = input('Ingrese nueva hora [o ENTER para conservar]: ')
-        while cantidad_personas == '':
-            cantidad_personas = input('Ingrese nueva cantidad de personas [o ENTER para conservar]: ')
-        while id_restaurante == '':
-            id_restaurante = input('Ingrese nuevo ID de restaurante [o ENTER para conservar]: ')
-        while id_cliente == '':
-            id_cliente = input('Ingrese nuevo ID de cliente [o ENTER para conservar]: ')
-        while id_mesa == '':
-            id_mesa = input('Ingrese nuevo ID de mesa [o ENTER para conservar]: ')
-        while id_estado_reserva == '':
-            id_estado_reserva = input('Ingrese nuevo ID de estado de reserva [o ENTER para conservar]: ')
-            
-        modificar_objeto_reserva(
-            fecha if fecha != '' else reserva.fecha,
-            hora if hora != '' else reserva.hora,
-            int(cantidad_personas) if cantidad_personas != '' else reserva.cantidad_personas,
-            int(id_restaurante) if id_restaurante != '' else reserva.id_restaurante,
-            int(id_cliente) if id_cliente != '' else reserva.id_cliente,
-            int(id_mesa) if id_mesa != '' else reserva.id_mesa,
-            int(id_estado_reserva) if id_estado_reserva != '' else reserva.id_estado_reserva,
-            reserva
-        )
+def solicitar_id_reserva():
+    valor = input('ingrese el id de la reserva a modificar:')
+    if not valor.isdigit():
+        print('error: el id debe ser un numero valido.')
+        return None
+    return int(valor)
+
+def solicitar_nuevos_datos_reserva(reserva):
+    print('Ingrese los nuevos datos de la reserva (deje en blanco para mantener el valor actual):')
+    nueva_fecha = input(f'Fecha (actual: {reserva.fecha}): ') or reserva.fecha
+    nueva_hora = input(f'Hora (actual: {reserva.hora}): ') or reserva.hora
+    nueva_cantidad_personas = input(f'Cantidad de personas (actual: {reserva.cantidad_personas}): ') or reserva.cantidad_personas
+    nuevo_id_restaurante = input(f'ID del restaurante (actual: {reserva.id_restaurante}): ') or reserva.id_restaurante
+    nuevo_id_cliente = input(f'ID del cliente (actual: {reserva.id_cliente}): ') or reserva.id_cliente
+    nuevo_id_mesa = input(f'ID de la mesa (actual: {reserva.id_mesa}): ') or reserva.id_mesa
+    nuevo_id_estado_reserva = input(f'ID del estado de reserva (actual: {reserva.id_estado_reserva}): ') or reserva.id_estado_reserva
+
+    return {
+        'fecha': nueva_fecha,
+        'hora': nueva_hora,
+        'cantidad_personas': int(nueva_cantidad_personas),
+        'id_restaurante': int(nuevo_id_restaurante),
+        'id_cliente': int(nuevo_id_cliente),
+        'id_mesa': int(nuevo_id_mesa) if nuevo_id_mesa != '' else None,
+        'id_estado_reserva': int(nuevo_id_estado_reserva)
+    }
+
+def modoficar_reserva():
+    reserva_id = solicitar_id_reserva()
+    if reserva_id is None:
+        return
+
+    reserva = obtener_reserva_por_id(reserva_id)
+    if reserva is None:
+        print('no se encontro una reserva con ese id')
+        return
+
+datos = solicitar_nuevos_datos_reserva(reserva)
+actualizada = actualizar_reserva(reserva_id, datos)
+
+if actualizada:
+    print("reserva modificada correctamente")
+else:
+    print("no fue posible modificar la reserva")
 
 def eliminar_reserva():
     mostrar_listado_reservas()

@@ -22,3 +22,4 @@ def guardar_estadoreserva(estado_reserva: EstadoReserva):
             return estado_reserva
     except Exception as error:
         print(f'{mensaje_error}{error}')
+
