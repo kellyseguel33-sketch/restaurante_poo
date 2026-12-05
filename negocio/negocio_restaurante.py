@@ -11,7 +11,7 @@ from datos.repositorio.repositorio_restaurante import (
     guardar_restaurante,
 )
 from datos.repositorio.repositorio_direccion import obtener_direccion_por_id, guardar_direccion
-from datos.repositorio.repositorio_horarioatencion import guardar_horario_atencion
+from datos.repositorio.repositorio_horarioatencion import guardar_horario
 from auxiliares import mensaje_error
 
 def obtener_restaurante_por_nombre(nombre):
