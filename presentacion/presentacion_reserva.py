@@ -2,7 +2,8 @@ from prettytable import PrettyTable
 from auxiliares import mensaje_error
 from negocio import procesar_listado_reservas
 from datos.repositorio.repositorio_reserva import obtener_reserva_por_id
-from negocio import crear_objeto_reserva, modificar_objeto_reserva
+from negocio import crear_objeto_reserva
+import negocio.negocio_reserva as neg
 
 def mostrar_listado_reservas():
     try:
@@ -67,57 +68,52 @@ def solicitar_nuevos_datos_reserva(reserva):
         'id_estado_reserva': int(nuevo_id_estado_reserva)
     }
 
-def modoficar_reserva():
-    reserva_id = solicitar_id_reserva()
-    if reserva_id is None:
-        return
+def modificar_reserva():
+    mostrar_listado_reservas()
+    try:
+        id_reserva = int(input('Ingrese el ID de la reserva a modificar: '))
+        reserva = obtener_reserva_por_id(id_reserva)
+        if not reserva:
+            print('No se encontró una reserva con ese ID.')
+            return
 
-    reserva = obtener_reserva_por_id(reserva_id)
-    if reserva is None:
-        print('no se encontro una reserva con ese id')
-        return
-
-datos = solicitar_nuevos_datos_reserva(reserva)
-actualizada = actualizar_reserva(reserva_id, datos)
-
-if actualizada:
-    print("reserva modificada correctamente")
-else:
-    print("no fue posible modificar la reserva")
+        datos = solicitar_nuevos_datos_reserva(reserva)
+        neg.actualizar_objeto_reserva(id_reserva, datos)
+    except ValueError:
+        print('ingrese un ID numérico válido.')
+    except Exception as error:
+        print(f'{mensaje_error}{error}')
 
 def eliminar_reserva():
     mostrar_listado_reservas()
-    id_r = input('Ingrese ID de la reserva a eliminar: ')
-    reserva = obtener_reserva_por_id(id_r)
-    if reserva:
-        print('Se eliminará la reserva:')
-        print(f'Reserva N° {reserva.id_reserva} - Fecha: {reserva.fecha} a las {reserva.hora}')
-        confirmacion = input('¿Está seguro de eliminar? (s/n): ').lower()
-        if confirmacion == 's':
-            try:
-                reserva.delete_instance()
-                print('¡Reserva eliminada con éxito!')
-            except Exception as error:
-                print(f'{mensaje_error}{error}')
-        else:
-            print('Operación cancelada.')
+    try:
+        entrada_id = input('Ingrese el ID de la reserva a eliminar: ').strip()
+        if not entrada_id.isdigit():
+            print('Debe ingresar un ID numérico válido.')
+            return
 
-def imprimir_boleta_reserva(guardar_archivo: bool = False):
-    mostrar_listado_reservas()
-    id_r = input('Ingrese ID de la reserva para emitir boleta: ').strip()
-    if not id_r.isdecimal():
-        print('Debe ingresar un ID numérico válido.')
-        return
+        id_reserva = int(entrada_id)
+        reserva = obtener_reserva_por_id(id_reserva)
+        if not reserva:
+            print('No se encontró una reserva con ese ID.')
+            return
 
-    boleta = neg.generar_boleta_reserva(int(id_r), precio_por_persona=0)
-    if not boleta:
-        print('No se encontró la reserva indicada.')
-        return
+        reserva.delete_instance()
+        print('Reserva eliminada correctamente.')
+    except Exception as error:
+        print(f'{mensaje_error}{error}')
 
-    print('\n' + boleta)
 
-    if guardar_archivo:
-        nombre_archivo = f'boleta_reserva_{id_r}.txt'
-        with open(nombre_archivo, 'w', encoding='utf-8') as archivo:
-            archivo.write(boleta)
-        print(f'\nBoleta guardada en "{nombre_archivo}".')
+def imprimir_boleta_reserva():
+    try:
+        entrada_id = input('Ingrese el ID de la reserva para imprimir boleta: ').strip()
+        if not entrada_id.isdigit():
+            print('Debe ingresar un ID numérico válido.')
+            return
+
+        id_reserva = int(entrada_id)
+        boleta = neg.generar_boleta_reserva(id_reserva)
+        if boleta:
+            print(boleta)
+    except Exception as error:
+        print(f'{mensaje_error}{error}')

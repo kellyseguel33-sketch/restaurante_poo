@@ -5,48 +5,62 @@ from prettytable import PrettyTable
 from datos.modelos.restaurante import Restaurante
 from datos.repositorio.repositorio_restaurante import (
     listado_restaurante,
-    buscar_restaurantes,
     obtener_restaurante_nombre,
     obtener_restaurante_id,
+    listado_restaurante,
     guardar_restaurante,
-    actualizar_restaurante,
-    eliminar_restaurante,
 )
-from datos.repositorio.repositorio_direccion import obtener_direccion_por_id
+from datos.repositorio.repositorio_direccion import obtener_direccion_por_id, guardar_direccion
+from datos.repositorio.repositorio_horarioatencion import guardar_horario_atencion
 from auxiliares import mensaje_error
+
+def obtener_restaurante_por_nombre(nombre):
+    try:
+        restaurantes = listado_restaurante()
+        if restaurantes:
+            for item in restaurantes:
+                if item.nombre and item.nombre.lower() == nombre.lower():
+                    return item
+        return None
+    except Exception as error:
+        print(f'{mensaje_error}{error}')
+        return None
 
 def inicializar_restaurante_por_defecto():
     try:
-        restaurante_existente = obtener_restaurante_nombre("Restaurante")
-        
+        nombre_restaurante = 'ricacomida'
+        restaurante_existente = obtener_restaurante_nombre(nombre_restaurante)
         if restaurante_existente:
             print("El restaurante por defecto ya se encuentra registrado.")
             return restaurante_existente
 
-        nueva_direccion = guardar_direccion(
+        direccion = guardar_direccion(
             calle="Avenida Alemania",
             numero=825,
             ciudad="Temuco",
             comuna="Temuco",
             detalles="local principal"
         )
-
-        nuevo_horario = guardar_horario(
+        if not direccion:
+            return None
+        
+        horario = guardar_horario(
             dias_semana = "lunes a viernes",
             hora_apertura = "09:00",
             hora_cierre = "23:00"
         )
+        if not horario:
+            return None
 
-        if nueva_direccion and nuevo_horario:
-            restaurante_creado = guardar_restaurante(
-                nombre="ricacomida",
-                id_direccion=nueva_direccion.id_direccion,
-                id_horario=nuevo_horario.id_horario
+        return guardar_restaurante(
+            nombre = nombre_restaurante,
+            id_direccion = direccion.id_direccion,
+            id_horario = horario.id_horario
             )
-            return restaurante_creado
-            
     except Exception as error:
-        print(f"Error al inicializar el restaurante: {error}")
+        print(f'{mensaje_error}{error}')
+        return None
+
 
 def procesar_listado_restaurantes(tabla: PrettyTable):
     if tabla:
@@ -67,7 +81,7 @@ def listado_restaurantes_nombre(tabla: PrettyTable, nombre_restaurante: str):
     id_restaurantes = []
     if tabla:
         tabla.field_names = ['Id', 'Nombre', 'ID Dirección', 'ID Horario']
-        lista_restaurantes = buscar_restaurantes(nombre_restaurante)
+        lista_restaurantes = obtener_restaurante_por_nombre(nombre_restaurante)
         if lista_restaurantes:
             for restaurante in lista_restaurantes:
                 tabla.add_row([
@@ -104,16 +118,24 @@ def modificar_objeto_restaurante(
             restaurante.id_direccion = int(id_direccion)
         if id_horario != '' and restaurante.id_horario != int(id_horario):
             restaurante.id_horario = int(id_horario)
-        return actualizar_restaurante(restaurante)
+        return guardar_restaurante(restaurante)
     except Exception as error:
         print(f'{mensaje_error}{error}')
+        return None
 
-
-def eliminar_objeto_restaurante(restaurante: Restaurante):
+def eliminar_objeto_restaurante(id_restaurante):
     try:
-        return eliminar_restaurante(restaurante)
+        restaurante = obtener_restaurante_id(id_restaurante)
+        if not restaurante:
+            print('No se encontró un restaurante con ese ID.')
+            return False
+
+        restaurante.delete_instance()
+        print('Restaurante eliminado correctamente.')
+        return True
     except Exception as error:
         print(f'{mensaje_error}{error}')
+        return False
 
 
 def obtener_info_restaurante(nombre: str):

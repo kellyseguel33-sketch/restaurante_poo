@@ -1,19 +1,17 @@
 from prettytable import PrettyTable
-from datos.repositorio.repositorio_reserva import listado_reservas, guardar_reserva
+from datos.repositorio.repositorio_reserva import guardar_reserva
 from datos.modelos.reserva import Reserva
 from datos.modelos.mesa import Mesa
 from auxiliares import mensaje_error
 from datetime import datetime
-from datos.repositorio.repositorio_reserva import obtener_reserva_por_id
-from datos.repositorio.repositorio_restaurante import obtener_restaurante_id
-from datos.repositorio.repositorio_mesa import obtener_mesa_por_id
-from datos.repositorio.repositorio_direccion import obtener_direccion_por_id
+from datos.repositorio.repositorio_reserva import (obtener_reserva_por_id, listado_reserva, guardar_reserva)
+from datos.modelos.reserva import Reserva
 from auxiliares import mensaje_error
 
 def procesar_listado_reservas(tabla: PrettyTable):
     if tabla:
         tabla.field_names = ['Id', 'Fecha', 'Hora', 'Personas', 'Restaurante', 'Cliente', 'Mesa', 'Estado']
-        lista_reservas = listado_reservas()
+        lista_reservas = listado_reserva()
         if lista_reservas:
             for reserva in lista_reservas:
                 tabla.add_row([
@@ -54,95 +52,86 @@ def obtener_mesas_disponibles(fecha, hora):
 
 def crear_objeto_reserva(fecha, hora: str, cantidad_personas: int, id_restaurante: int, id_cliente: int, id_mesa: int, id_estado_reserva: int):
     try:
-        guardar_reserva(
-            id_restaurante=id_restaurante,
-            fecha=fecha,
-            hora=hora,
-            cantidad_personas=cantidad_personas,
-            id_cliente=id_cliente,
-            id_estado_reserva=id_estado_reserva,
-            id_mesa=id_mesa
-        )
+        reserva = Reserva()
+        reserva.fecha = fecha
+        reserva.hora = hora
+        reserva.cantidad_personas = int(cantidad_personas)
+        reserva.id_restaurante = int(id_restaurante)
+        reserva.id_cliente = int(id_cliente)
+        reserva.id_mesa = int(id_mesa) if str(id_mesa) != '' and str(id_mesa).strip() != '' else None
+        reserva.id_estado_reserva = int(id_estado_reserva)
+        guardar_reserva(reserva)
     except Exception as error:
         print(f'{mensaje_error}{error}')
 
 
 def modificar_objeto_reserva(fecha, hora: str, cantidad_personas: int, id_restaurante: int, id_cliente: int, id_mesa: int, id_estado_reserva: int, reserva: Reserva):
     try:
-        if fecha != '':
+        if fecha != '' and reserva.fecha != fecha:
             reserva.fecha = fecha
-        if hora != '':
+        if hora != '' and reserva.hora != hora:
             reserva.hora = hora
-        if cantidad_personas != '':
-            reserva.cantidad_personas = cantidad_personas
-        if id_restaurante != '':
-            reserva.id_restaurante = id_restaurante
-        if id_cliente != '':
-            reserva.id_cliente = id_cliente
-        if id_mesa != '':
-            reserva.id_mesa = id_mesa
-        if id_estado_reserva != '':
-            reserva.id_estado_reserva = id_estado_reserva
-            
-        reserva.save()
-        print('¡Reserva actualizada correctamente!')
+        if cantidad_personas != '' and reserva.cantidad_personas != int(cantidad_personas):
+            reserva.cantidad_personas = int(cantidad_personas)
+        if id_restaurante != '' and reserva.id_restaurante != int(id_restaurante):
+            reserva.id_restaurante = int(id_restaurante)
+        if id_cliente != '' and reserva.id_cliente != int(id_cliente):
+            reserva.id_cliente = int(id_cliente)
+        if id_mesa != '' and reserva.id_mesa != int(id_mesa):
+            reserva.id_mesa = int(id_mesa)
+        if id_estado_reserva != '' and reserva.id_estado_reserva != int(id_estado_reserva):
+            reserva.id_estado_reserva = int(id_estado_reserva)
+
+        return guardar_reserva(reserva)
     except Exception as error:
         print(f'{mensaje_error}{error}')
+        return None
 
-def generar_boleta_reserva(id_reserva: int, precio_por_persona: int = 0):
+
+def actualizar_objeto_reserva(reserva_id, datos):
+    try:
+        reserva = obtener_reserva_por_id(reserva_id)
+        if not reserva:
+            print('No se encontró una reserva con ese ID.')
+            return None
+
+        return modificar_objeto_reserva(
+            datos.get('fecha', ''),
+            datos.get('hora', ''),
+            datos.get('cantidad_personas', ''),
+            datos.get('id_restaurante', ''),
+            datos.get('id_cliente', ''),
+            datos.get('id_mesa', ''),
+            datos.get('id_estado_reserva', ''),
+            reserva,
+        )
+    except Exception as error:
+        print(f'{mensaje_error}{error}')
+        return None
+
+def generar_boleta_reserva(id_reserva):
     try:
         reserva = obtener_reserva_por_id(id_reserva)
         if not reserva:
+            print('No se encontró una reserva con ese ID.')
             return None
 
-        restaurante = obtener_restaurante_id(reserva.id_restaurante)
-        mesa = obtener_mesa_por_id(reserva.id_mesa) if reserva.id_mesa else None
-        direccion = (
-            obtener_direccion_por_id(restaurante.id_direccion)
-            if restaurante and getattr(restaurante, 'id_direccion', None)
-            else None
+        if reserva.id_mesa:
+            mesa_texto = f'Mesa #{reserva.id_mesa}'
+        else:
+            mesa_texto = 'Sin asignar'
+
+        boleta = (
+            f'=== BOLETA DE RESERVA #{reserva.id_reserva} ===\n'
+            f'Fecha: {reserva.fecha}\n'
+            f'Hora: {reserva.hora}\n'
+            f'Personas: {reserva.cantidad_personas}\n'
+            f'Restaurante ID: {reserva.id_restaurante}\n'
+            f'Cliente ID: {reserva.id_cliente}\n'
+            f'{mesa_texto}\n'
+            f'Estado ID: {reserva.id_estado_reserva}'
         )
-
-        total = reserva.cantidad_personas * precio_por_persona
-
-        lineas = [
-            '=' * 44,
-            '          BOLETA / COMPROBANTE DE RESERVA',
-            '=' * 44,
-            f'N° Reserva : {reserva.id_reserva}',
-            f'Emitida el : {datetime.now().strftime("%d/%m/%Y %H:%M")}',
-            '-' * 44,
-            f'Restaurante: {restaurante.nombre if restaurante else f"ID {reserva.id_restaurante}"}',
-        ]
-
-        if direccion:
-            lineas.append(f'Dirección  : {direccion.calle} #{direccion.numero}, {direccion.comuna}')
-
-        lineas.extend([
-            f'Fecha      : {reserva.fecha}',
-            f'Hora       : {reserva.hora}',
-            f'Personas   : {reserva.cantidad_personas}',
-            f'Mesa       : {f"N° {mesa.numero} ({mesa.ubicacion or "Sin ubicación\"})" 
-                                                if mesa 
-                                                else "Por asignar"}',
-            f'Estado ID  : {reserva.id_estado_reserva}',
-            f'Cliente ID : {reserva.id_cliente}',
-        ])
-
-        if precio_por_persona > 0:
-            lineas.extend([
-                '-' * 44,
-                f'Valor por persona : ${precio_por_persona:,}'.replace(',', '.'),
-                f'Total estimado    : ${total:,}'.replace(',', '.'),
-            ])
-
-        lineas.extend([
-            '=' * 44,
-            '     ¡Gracias por preferir nuestro restaurante!',
-            '=' * 44,
-        ])
-
-        return '\n'.join(lineas)
-        except Exception as error:
+        return boleta
+    except Exception as error:
         print(f'{mensaje_error}{error}')
         return None

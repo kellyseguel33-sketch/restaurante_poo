@@ -3,7 +3,8 @@ from datos.repositorio.repositorio_cliente import (
     listado_clientes_habilitado,
     guardar_cliente,
     obtener_cliente_rut,
-    obtener_correo_cliente
+    obtener_correo_cliente,
+    obtener_cliente_por_id
 )
 from datos.modelos.cliente import Cliente
 from auxiliares import mensaje_error
@@ -93,3 +94,26 @@ def autenticar_cliente(correo: str, contrasenia: str):
     except Exception as error:
         print(f'{mensaje_error}{error}')
         return None, 'Error al intentar iniciar sesión.'
+
+def obtener_cliente_por_id(id_cliente):
+    try:
+        cliente = obtener_cliente_por_id(id_cliente)
+        return cliente
+    except Exception as error:
+        print(f'{mensaje_error}{error}')
+        return None
+
+
+def eliminar_objeto_cliente(id_cliente):
+    try:
+        cliente = obtener_cliente_por_id(id_cliente)
+        if not cliente:
+            print('No se encontró un cliente / usuario con ese ID.')
+            return False
+
+        cliente.delete_instance()
+        print('Cliente / usuario eliminado correctamente.')
+        return True
+    except Exception as error:
+        print(f'{mensaje_error}{error}')
+        return False

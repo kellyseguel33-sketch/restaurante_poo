@@ -1,67 +1,69 @@
 import bcrypt
 import re
 from datos.modelos.cliente import Cliente
+import maskpass
+from prettytable import PrettyTable
+import negocio as neg
+from auxiliares import mensaje_error, nombre_app, version_app
+from auxiliares.validaciones import solicitar_correo
 
-def pedir_rut():
-    while  True:
-        rut = input('RUT (ej: 12345678-9):').strip()
-        if not rut:
-            print('el RUT no puede estar vacio.')
-            continue
-        elif Cliente.select().where(Cliente.rut == rut).exists():
-            print('este RUT ya se encuentra registrado, ingrese otro.')
-        return rut
-
-def pedir_nombre():
-    while nombre == '':
-        nombre = input('nombre completo: ').strip()
-        if not nombre:
-            print('el nombre no puede estar vacio.')
-
-    while correo == '':
-        correo = input('correo electronico:').strip()
-        patron_correo = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
-        if not re.match(patron_correo, correo):
-            print('correo electronoco invalido, intente nuevamente.')
-            correo = ''
-        elif Cliente.select().where(Cliente.correo == correo).exists():
-            print('este correo ya esta regitrao.')
-            correo = ''
-
-    while telefono == '':
-        telefono = input('telefono (ej: +56912345678):').strip()
-        if len(telefono) < 8:
-            print('telefono muy corto o invalido.')
-            telefono = ''
-
-    while contrasenia == '':
-        contrasenia = input('cree su contraseña de acceso:').strip()
-        if len(contrasenia) < 4:
-            print('la contraseña es muy corta. intente nuevamente.')
-            contrasenia = ''
-
-    hashed_password = bcrypt.hashpw(contrasenia.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
-
+def mostrar_listado_clientes():
     try:
-        nuevo_cliente = Cliente.create(
-
-            nombre = nombre.title(),
-            rut = rut,
-            correo = correo,
-            telefono = telefono,
-            password = hashed_password
-        )
-        print(f'\n cliente "{nombre.title()}" registrado exitosamente con id: {nuevo_cliente.id_cliente}!')
+        print(f'\n{nombre_app} {version_app} - Listado de clientes / usuarios')
+        tabla = PrettyTable()
+        tabla = neg.negocio_cliente.procesar_listado_clientes(tabla)
+        print(tabla)
     except Exception as error:
-        print(f'error al guardar el cliente: {error}')
+        print(f'{mensaje_error}{error}')
 
-def login_cliente():
-    print(f'\n{nombre_app} - {version_app}')
-    print(f'{"=" * (len(nombre_app) + len(version_app) + 3)}\n')
 
-    correo = solicitar_correo('Correo: ')
-    contrasenia = maskpass.askpass(prompt='Contraseña: ', mask='*')
+def crear_cliente():
+    try:
+        print(f'\n{nombre_app} {version_app} - Registrar cliente / usuario')
+        nombre = input('Ingrese el nombre: ').strip()
+        correo = solicitar_correo()
+        clave = maskpass.askpass(prompt='Ingrese la contraseña: ', mask='*')
 
-    cliente, mensaje = neg.autenticar_cliente(correo, contrasenia)
-    print(mensaje)
-    return cliente
+        neg.negocio_cliente.crear_objeto_cliente(nombre, correo, clave)
+    except Exception as error:
+        print(f'{mensaje_error}{error}')
+
+
+def modificar_cliente():
+    mostrar_listado_clientes()
+    try:
+        entrada_id = input('Ingrese el ID del cliente / usuario a modificar: ').strip()
+        if not entrada_id.isdigit():
+            print('Debe ingresar un ID numérico válido.')
+            return
+
+        id_cliente = int(entrada_id)
+        cliente = neg.negocio_cliente.obtener_cliente_por_id(id_cliente)
+        if not cliente:
+            print('No se encontró un cliente / usuario con ese ID.')
+            return
+
+        nombre = input(f'Nuevo nombre ({cliente.nombre}): ').strip()
+        correo = input(f'Nuevo correo ({cliente.correo}): ').strip()
+        clave = maskpass.askpass(
+            prompt='Nueva contraseña (dejar vacío para mantener): ',
+            mask='*'
+        )
+
+        neg.negocio_cliente.modificar_objeto_cliente(nombre, correo, clave, cliente)
+    except Exception as error:
+        print(f'{mensaje_error}{error}')
+
+
+def eliminar_cliente():
+    mostrar_listado_clientes()
+    try:
+        entrada_id = input('Ingrese el ID del cliente / usuario a eliminar: ').strip()
+        if not entrada_id.isdigit():
+            print('Debe ingresar un ID numérico válido.')
+            return
+
+        id_cliente = int(entrada_id)
+        neg.negocio_cliente.eliminar_objeto_cliente(id_cliente)
+    except Exception as error:
+        print(f'{mensaje_error}{error}')

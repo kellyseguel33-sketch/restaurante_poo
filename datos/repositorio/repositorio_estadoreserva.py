@@ -18,10 +18,11 @@ def obtener_estadoreservas_por_id(id_estadoreservas):
         print(f'{mensaje_error}{error}')
 
 
-def guardar_estadoreserva(estado, descripcion):
+def guardar_estadoreserva(estado_reserva: EstadoReserva):
     try:
-        respuesta = EstadoReserva.save(estado=estado, descripcion=descripcion)
+        respuesta = estado_reserva.save()
         if respuesta:
-            print(f'Estado de reserva {estado} guardado correctamente.')
+            print(f'Estado de reserva {estado_reserva.estado} guardado correctamente.')
+            return estado_reserva
     except Exception as error:
         print(f'{mensaje_error}{error}')

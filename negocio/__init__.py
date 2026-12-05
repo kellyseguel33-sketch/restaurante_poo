@@ -23,3 +23,10 @@ from negocio.negocio_restaurante import (
 from negocio.negocio_estadoreserva import (
     procesar_listado_estadosreserva, crear_objeto_estadoreserva, modificar_objeto_estadoreserva
 )
+
+from . import negocio_cliente
+from negocio.negocio_cliente import (
+    procesar_listado_clientes,
+    obtener_cliente_por_id,
+    eliminar_objeto_cliente,
+)

@@ -15,16 +15,15 @@ def mostrar_listado_horarios():
 
 
 def crear_horario():
-    hora_apertura, hora_cierre, dias_semana = '', '', ''
-    
-    while hora_apertura == '':
-        hora_apertura = input('Ingrese hora de apertura (ej. 12:00): ')
-    while hora_cierre == '':
-        hora_cierre = input('Ingrese hora de cierre (ej. 23:00): ')
-    while dias_semana == '':
-        dias_semana = input('Ingrese días de semana (ej. Lunes a Viernes): ')
-        
-    crear_objeto_horario(hora_apertura, hora_cierre, dias_semana)
+    try:
+        dias_semana = input('Ingrese los días de atención (ej. lunes a viernes): ').strip()
+        hora_apertura = input('Ingrese la hora de apertura (ej. 09:00): ').strip()
+        hora_cierre = input('Ingrese la hora de cierre (ej. 23:00): ').strip()
+
+        return crear_objeto_horario(dias_semana, hora_apertura, hora_cierre)
+    except Exception as error:
+        print(f'{mensaje_error}{error}')
+        return None
 
 
 def modificar_horario():
