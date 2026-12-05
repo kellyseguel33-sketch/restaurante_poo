@@ -20,11 +20,13 @@ def mostrar_listado_clientes():
 def crear_cliente():
     try:
         print(f'\n{nombre_app} {version_app} - Registrar cliente / usuario')
+        rut = input('ingrese el RUT: ').strip()
         nombre = input('Ingrese el nombre: ').strip()
         correo = solicitar_correo()
+        telefono = input('ingrese el telefono : ').strip()
         clave = maskpass.askpass(prompt='Ingrese la contraseña: ', mask='*')
 
-        neg.negocio_cliente.crear_objeto_cliente(nombre, correo, clave)
+        neg.negocio_cliente.crear_objeto_cliente(rut, nombre, correo, telefono, clave)
     except Exception as error:
         print(f'{mensaje_error}{error}')
 
