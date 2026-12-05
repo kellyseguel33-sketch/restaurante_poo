@@ -25,7 +25,7 @@ def procesar_listado_clientes(tabla: PrettyTable):
                 ])
         return tabla
 
-def crear_objeto_cliente(str_rut, str_nombre, str_correo, str_telefono, str_contrasenia):
+def crear_objeto_cliente(str_rut, str_nombre, str_apellido, str_correo, str_telefono, str_contrasenia):
     try:
         hashed_password = bcrypt.hashpw(
             str_contrasenia.encode('utf-8'), bcrypt.gensalt()
@@ -33,6 +33,7 @@ def crear_objeto_cliente(str_rut, str_nombre, str_correo, str_telefono, str_cont
         cliente = Cliente(
             rut=str_rut,
             nombre=str_nombre.title(),
+            apellido=str_apellido.title(),
             correo=str_correo.lower() if str_correo else None,
             telefono=str_telefono if str_telefono else None,
             password=hashed_password
@@ -41,10 +42,12 @@ def crear_objeto_cliente(str_rut, str_nombre, str_correo, str_telefono, str_cont
     except Exception as error:
         print(f'{mensaje_error}{error}')
 
-def modificar_objeto_cliente(str_nombre, rut_str, telefono_str, correo_str, cliente: Cliente):
+def modificar_objeto_cliente(str_nombre, str_apellido, rut_str, telefono_str, correo_str, cliente: Cliente):
     try:
         if str_nombre != '':
             cliente.nombre = str_nombre.title()
+        if str_apellido != '':
+            cliente.apellido = str_apellido.title()
         if rut_str != '':
             cliente.rut = rut_str
         if telefono_str != '':

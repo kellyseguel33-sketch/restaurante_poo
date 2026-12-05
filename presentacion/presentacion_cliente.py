@@ -22,11 +22,12 @@ def crear_cliente():
         print(f'\n{nombre_app} {version_app} - Registrar cliente / usuario')
         rut = input('ingrese el RUT: ').strip()
         nombre = input('Ingrese el nombre: ').strip()
+        apellido = input('Ingrese el apellido: ').strip()
         correo = solicitar_correo()
         telefono = input('ingrese el telefono : ').strip()
         clave = maskpass.askpass(prompt='Ingrese la contraseña: ', mask='*')
 
-        neg.negocio_cliente.crear_objeto_cliente(rut, nombre, correo, telefono, clave)
+        neg.negocio_cliente.crear_objeto_cliente(rut, nombre, apellido, correo, telefono, clave)
     except Exception as error:
         print(f'{mensaje_error}{error}')
 
@@ -46,13 +47,14 @@ def modificar_cliente():
             return
 
         nombre = input(f'Nuevo nombre ({cliente.nombre}): ').strip()
+        apellido = input(f'nuevo apellido ({cliente.apellido}): ').strip()
         correo = input(f'Nuevo correo ({cliente.correo}): ').strip()
         clave = maskpass.askpass(
             prompt='Nueva contraseña (dejar vacío para mantener): ',
             mask='*'
         )
 
-        neg.negocio_cliente.modificar_objeto_cliente(nombre, correo, clave, cliente)
+        neg.negocio_cliente.modificar_objeto_cliente(nombre, apellido, correo, clave, cliente)
     except Exception as error:
         print(f'{mensaje_error}{error}')
 
